@@ -1,0 +1,58 @@
+[project]
+name = "turbofan-rul"
+version = "0.1.0"
+description = "Remaining-useful-life prediction for turbofan engines, stress-tested against sensor noise and drift (NASA CMAPSS FD001)."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { file = "LICENSE" }
+dependencies = [
+    "captum>=0.8.0",
+    "ipykernel>=6.29.0",
+    "matplotlib>=3.9.0",
+    "numpy>=2.1.0",
+    "onnx>=1.17.0",
+    "onnxruntime>=1.20.0",
+    "pandas>=2.2.0",
+    "pyyaml>=6.0.2",
+    "safetensors>=0.4.5",
+    "scikit-learn>=1.5.0",
+    "scipy>=1.14.0",
+    "seaborn>=0.13.2",
+    "torch>=2.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13.0",
+    "nbconvert>=7.16.0",
+    "pandas-stubs>=2.2.0",
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+    "types-pyyaml>=6.0.12",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["turbofan_rul"]
+
+[tool.uv]
+cache-dir = ".uv_cache"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = [".uv_cache"]
+
+[tool.ruff.lint]
+extend-select = ["I", "N", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true
+disallow_untyped_defs = true
+exclude = ["notebooks/", ".uv_cache/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
