@@ -99,7 +99,7 @@ def plot_learning_curves(histories: pd.DataFrame, models: Sequence[str]) -> Figu
         axis.set(title=display_name(model), xlabel="Epoch", ylim=(0, 40))
     np.atleast_1d(axes)[0].set_ylabel("RMSE (cycles)")
     np.atleast_1d(axes)[0].legend()
-    figure.suptitle("Learning curves (band: ±1 std over 5 seeds; each run stops early)", fontweight="bold")
+    figure.suptitle("Learning curves with early stopping (band: ±1 std over 5 seeds)", fontweight="bold")
     figure.tight_layout()
     return figure
 
@@ -245,7 +245,7 @@ def plot_sensor_vulnerability(summary: pd.DataFrame, title: str) -> Figure:
         )
     axis.set_yticks(np.arange(len(order)) + 0.4 - bar_height / 2, [sensor_label(sensor) for sensor in order])
     axis.axvline(0, color=TEXT_COLOR, linewidth=0.8)
-    axis.set(title=title, xlabel="RMSE increase over clean data (cycles); error bars: ±1 std over seeds and repeats")
+    axis.set(title=title, xlabel="RMSE increase over clean data (cycles), error bars ±1 std over seeds and repeats")
     axis.legend(title="Fault on one sensor", loc="lower right")
     figure.tight_layout()
     return figure

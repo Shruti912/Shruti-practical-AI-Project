@@ -97,7 +97,7 @@ def plot_correlation_and_information(correlation: pd.DataFrame, mutual_informati
         yticklabels=labels,
         cbar_kws={"label": "Pearson correlation"},
     )
-    left_axis.set_title("Most sensors move together; core speeds (Nc, NRc) form their own pair")
+    left_axis.set_title("Most sensors move together, while core speeds (Nc, NRc) form their own pair")
     ordered = mutual_information.sort_values()
     right_axis.barh([sensor_label(sensor) for sensor in ordered.index], ordered.to_numpy(), color=SERIES_COLORS[0])
     right_axis.set(title="Mutual information with capped RUL", xlabel="Mutual information (nats)")
