@@ -1,0 +1,7 @@
+{
+  "test_windows_max_abs_difference_cycles": 0.00011444091796875,
+  "interval_analysis_max_abs_difference_cycles": 0.0001068115234375,
+  "optimised_max_abs_difference_cycles": 0.000152587890625,
+  "tolerance_cycles": 0.001,
+  "production_weights": "mlp_sensor_dropout_seed2"
+}

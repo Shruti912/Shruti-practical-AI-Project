@@ -1,0 +1,12 @@
+cnn:
+  hidden_size: 64
+  learning_rate: 0.001
+  window_length_cycles: 30
+lstm:
+  hidden_size: 128
+  learning_rate: 0.003
+  window_length_cycles: 40
+mlp:
+  hidden_size: 128
+  learning_rate: 0.01
+  window_length_cycles: 40

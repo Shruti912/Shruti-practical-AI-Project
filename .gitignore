@@ -169,4 +169,4 @@ cython_debug/
 __pycache__/
 .ipynb_checkpoints/
 .mypy_cache/
-.ruff_cache/
+.ruff_cache/results_bundle.zip

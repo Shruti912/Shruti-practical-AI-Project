@@ -1,0 +1,58 @@
+# Experiment configuration for turbofan RUL robustness study (NASA CMAPSS FD001).
+# All paths are relative to the repository root.
+
+data:
+  raw_directory: data/raw
+  subset: FD001
+  rul_cap_cycles: 125          # piecewise-linear RUL target cap (healthy plateau)
+  ambiguous_rul_cycles: 95     # health-index knee (fitted in the notebook): above this, wear is barely visible
+  dropped_sensors: [s1, s5, s6, s10, s16, s18, s19]   # constant or near-constant in FD001
+  validation_fraction: 0.15
+  backtest_fraction: 0.15
+  split_seed: 7
+
+windowing:
+  window_length_cycles: 30
+
+training:
+  seeds: [0, 1, 2, 3, 4]
+  batch_size: 256
+  max_epochs: 100
+  early_stopping_patience_epochs: 10
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+tuning:
+  architectures: [mlp, cnn, lstm]
+  learning_rates: [0.0001, 0.0003, 0.001, 0.003, 0.01]
+  window_lengths_cycles: [20, 30, 40]
+  hidden_sizes: [32, 64, 128]
+  tuning_seeds: [0, 1, 2]
+
+architectures:
+  mlp:
+    hidden_size: 64
+    dropout: 0.2
+  cnn:
+    hidden_size: 64
+    kernel_size: 5
+    dropout: 0.2
+  lstm:
+    hidden_size: 64
+    num_layers: 1
+    dropout: 0.2
+
+robustness:
+  snr_levels_db: [40, 30, 20, 15, 10, 5, 0, -5]
+  noise_repeats: 5
+  single_sensor_snr_db: 0
+  augmentation_snr_range_db: [0, 30]
+  filter_window_cycles: 5        # trailing moving-average length for the filtering defence
+  alarm_threshold_cycles: 30     # fixed reference threshold for false-alarm counting
+
+maintenance:
+  planned_removal_cost_units: 1.0
+  unscheduled_failure_cost_units: 10.0
+  wasted_life_cost_units_per_cycle: 0.01
+  minimum_lead_time_cycles: 10   # an alarm with less warning than this cannot be acted on
+  alarm_threshold_search_cycles: [5, 80]
