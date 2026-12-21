@@ -1,20 +1,21 @@
 # Turbofan RUL Under Sensor Degradation
 
 **Author:** Shruti Patel ([@Shruti912](https://github.com/Shruti912))
+
 **Course:** Practical AI, Fall 2026, Final Project (Option 2: Individual Research)
 
 ## Purpose
 
-Airlines want to replace jet-engine parts just before they fail: not too late (an in-service failure) and not too early (wasted engine life). Predictive maintenance does this by estimating an engine's **remaining useful life (RUL)**, the number of flight cycles it has left, from its sensor readings.
+Airlines want to replace jet-engine parts just before they fail, avoiding both in-service failures and wasted engine life. Predictive maintenance does this by estimating an engine's **remaining useful life (RUL)**, the number of flight cycles it has left, from its sensor readings.
 
 Most RUL models are built and tested on perfectly recorded sensor data. Real sensors become noisy, drift out of calibration or get stuck. This project asks what that does to RUL predictions and to the maintenance decisions built on them, and how to detect and contain the damage.
 
 Using NASA's C-MAPSS FD001 turbofan simulation data, the project:
 
-* trains and compares a no-ML fleet-average rule, ridge regression, a random forest, an MLP, a 1D-CNN and an LSTM, with one-parameter-at-a-time tuning and five seeds per model;
-* injects controlled sensor faults (noise at a chosen SNR in dB, calibration drift, stuck sensors) one sensor at a time and across the fleet;
-* explains the models with Captum (Integrated Gradients, Feature Ablation) and permutation importance, and tests whether the explanations predict which sensor faults hurt;
-* adds a sensor-health monitor (an analytical-redundancy guardrail) and other defenses;
+* trains and compares a no-ML fleet-average rule, ridge regression, a random forest, an MLP, a 1D-CNN and an LSTM, with one-parameter-at-a-time tuning and five seeds per model
+* injects controlled sensor faults (noise at a chosen SNR in dB, calibration drift, stuck sensors) one sensor at a time and across the fleet
+* explains the models with Captum (Integrated Gradients, Feature Ablation) and permutation importance, and tests whether the explanations predict which sensor faults hurt
+* adds a sensor-health monitor (an analytical-redundancy guardrail) and other defenses
 * scores every approach with a maintenance-cost backtest and exports the production model to ONNX with a conformance test.
 
 The full write-up is the report notebook, [`notebooks/turbofan_rul_report.ipynb`](notebooks/turbofan_rul_report.ipynb). Headline results:
@@ -26,7 +27,7 @@ The full write-up is the report notebook, [`notebooks/turbofan_rul_report.ipynb`
 | Maintenance cost vs. fixed-schedule rule | 44 % lower |
 | Worst single-sensor drift damage, MLP | +14.6 cycles (99 % of alarm-zone engines missed) |
 | Same, with health monitor and masking | +0.8 cycles |
-| Does attribution predict drift damage? | Random forest ρ = 0.93; MLP (Integrated Gradients) ρ = -0.36 |
+| Does attribution predict drift damage? | Random forest ρ = 0.93, MLP (Integrated Gradients) ρ = -0.36 |
 
 ## Usage Instructions
 
@@ -116,18 +117,18 @@ tests/           unit tests
 ## Known Issues
 
 * The data are simulated (C-MAPSS). Results have not been validated on real engines or real sensor faults.
-* Only subset FD001 (one operating condition, one fault mode) is studied. Operating-condition changes in FD002 to FD004 could trigger the health monitor's drift checks.
+* Only subset FD001 (one operating condition, one fault mode) is studied. Operating-condition changes in FD002 and FD004 could trigger the health monitor's drift checks.
 * Several of the MLP's tuned hyperparameters lie at the edge of the search grid.
 * The health monitor detects only about 19 % of windows with a stuck sensor.
 * On clean test data the monitor flags 3.7 % of windows, above the 1 % it was calibrated for on training data.
-* Masking with the monitor slightly increased maintenance cost under mild single-sensor noise in the 15-engine backtest.
+* Masking with the monitor raised maintenance cost from 1.64 to 1.99 under mild single-sensor noise in the 15-engine backtest.
 * Validation uses only 15 engines, which could not separate the MLP from the random forest.
 
 ## Feature Roadmap
 
 1. Repeat the study on FD002 to FD004 with operating-condition normalisation.
 2. Widen the hyperparameter grid and add a gradient-boosted tree baseline.
-3. Run the maintenance backtest under calibration drift, not only noise.
+3. Run the maintenance backtest under calibration drift as well as noise.
 4. Replace the linear redundancy model with a physics-informed one to catch stuck sensors.
 5. Add prediction intervals (for example conformal prediction) to the alarm rule.
 6. Validate on real fleet data with confirmed sensor faults.
@@ -137,7 +138,7 @@ tests/           unit tests
 Contributions are welcome. Please:
 
 1. Open an issue describing the bug or feature.
-2. Create a branch, keep functions typed and documented, and put configuration in `configs/experiment.yaml`, never in code.
+2. Create a branch, keep functions typed and documented, and keep all configuration in `configs/experiment.yaml`.
 3. Run `uv run ruff check .`, `uv run ruff format .`, `uv run mypy turbofan_rul scripts tests` and `uv run pytest` before opening a pull request.
 4. Write commit messages that complete the sentence "When applied, this commit will...".
 
@@ -147,4 +148,6 @@ The code is distributed under the MIT License. See [`LICENSE`](LICENSE). The NAS
 
 ## Contact
 
-Shruti Patel, GitHub [@Shruti912](https://github.com/Shruti912), email: sp2865@scarletmail.rutgers.edu
+Shruti Patel, 
+GitHub [@Shruti912](https://github.com/Shruti912), 
+email: sp2865@scarletmail.rutgers.edu

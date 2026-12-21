@@ -8,9 +8,7 @@
 - **Files used:** `train_FD001.txt`, `test_FD001.txt`, `RUL_FD001.txt` (copied unchanged into `data/raw/`).
 
 ## Purpose
-The dataset was released to benchmark prognostics algorithms that predict the Remaining Useful Life (RUL) of turbofan
-engines. In this project it is used to train RUL regressors and to measure how their predictions and maintenance
-alarms degrade when the engine sensors themselves become noisy, drift or get stuck.
+This dataset was made available as a benchmark for prognostics algorithms that estimate the Remaining Useful Life (RUL) of turbofan engines. In this project, it is used to train RUL regressors and to gauge how their predictions and maintenance alarms degrade when the engine sensors themselves become noisy, drift, or get stuck.
 
 ## Authors
 A. Saxena, K. Goebel, D. Simon and N. Eklund, NASA Ames Research Center, Prognostics Center of Excellence (PCoE).
@@ -38,23 +36,23 @@ PHM08 paper above, which this project does.
   is given only at each engine's last cycle in `RUL_FD001.txt`.
 - **Noise:** the documentation states the data are contaminated with sensor noise.
 
-## Processing performed in this project
-1. **Sensor selection.** Seven channels are constant or near-constant in FD001 (s1, s5, s6, s10, s16, s18, s19) and
-   were dropped, leaving 14 sensors.
+## Processing carried out in this project
+1. **Sensor selection.** Seven channels are constant or nearly constant in FD001 (s1, s5, s6, s10, s16, s18, s19) and
+were removed, leaving 14 sensors.
 2. **Labels.** Training RUL = last cycle minus current cycle. Test RUL at every row = official final RUL plus the
-   cycles remaining in the record. The regression target is capped at 125 cycles (piecewise-linear RUL).
-3. **Ambiguous labels.** A hinge fit to a PCA health index places the onset of visible wear at about 95 cycles before
-   failure. Rows with more life than that are flagged `is_ambiguous`, because their exact RUL cannot be inferred from
-   the sensors.
-4. **Exceptional cases.** Rows were screened for non-finite values and isolated one-cycle spikes (a reading more than
-   6 robust standard deviations away from the mean of its two neighbours). None were found. A naive fleet-wide outlier
-   rule would have removed 497 rows, almost all from the final cycles before failure, so it was deliberately not used.
-5. **Splits by engine.** Training engines were split 70 / 15 / 15 into train, validation (hyperparameter tuning and
-   early stopping) and backtest (maintenance-cost simulation) groups with a fixed seed. The official test set is used
-   only for final scoring.
-6. **Scaling.** Sensors are z-scored with a scaler fitted on the training engines only.
-7. **Windowing.** Each sample is a sliding window of the most recent cycles. Engines shorter than the window are
-   left-padded with their first reading.
+remaining cycles recorded in the data. The regression target is limited to a maximum of 125 cycles (piecewise-linear RUL).
+3. **Ambiguous labels.** When a hinge is fitted to a PCA health index, the start of visible wear is placed at roughly 95 cycles before
+failure. Rows with a longer remaining life are marked `is_ambiguous`, since their exact RUL cannot be determined from
+the sensors.
+4. **Exceptional cases.** The rows were checked for non-finite values and isolated one-cycle spikes (a reading more than
+6 robust standard deviations from the mean of its two neighbours). No such cases were found. A simple fleet-wide outlier
+rule would have dropped 497 rows, nearly all of them from the final cycles before failure, so it was intentionally not applied.
+5. **Splits by engine.** Training engines were divided 70 / 15 / 15 into train, validation (hyperparameter tuning and
+early stopping) and backtest (maintenance-cost simulation) groups, using a fixed seed. The official test set is used
+only for final scoring.
+6. **Scaling.** Sensors are z-scored using a scaler fitted only on the training engines.
+7. **Windowing.** Every sample is a sliding window made up of the most recent cycles. Engines that are shorter than the window are
+padded on the left using their first reading.
 
 ## Known limitations
 - The data are simulated, so real-world effects such as maintenance actions, sensor replacement and flight-profile
